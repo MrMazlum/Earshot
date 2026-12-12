@@ -28,9 +28,15 @@ TOP="$HOME/rpmbuild"
 mkdir -p "$TOP/SOURCES" "$TOP/SPECS" "$OUT"
 TARBALL="$TOP/SOURCES/earshot-$VER.tar.gz"
 (cd "$ROOT" && git archive --format=tar.gz --prefix="earshot-$VER/" HEAD > "$TARBALL") || \
-  (cd "$ROOT" && tar --exclude=.git --exclude=target --exclude=dist -czf "$TARBALL" .)
+  (cd "$ROOT" && tar --exclude=.git --exclude=target --exclude=dist \
+     --transform="s,^\.,earshot-$VER," -czf "$TARBALL" .)
 cp "$ROOT/packaging/earshot.spec" "$TOP/SPECS/"
 
-rpmbuild -bb "$TOP/SPECS/earshot.spec"
+# On a Debian-family host (CI builds in Ubuntu) the rpm database is empty, so
+# BuildRequires can never be satisfied there even with every header installed
+# through apt. Skip the check only in that case; on Fedora/openSUSE it stays.
+NODEPS=""
+if ! rpm -q rpm >/dev/null 2>&1; then NODEPS="--nodeps"; fi
+rpmbuild -bb $NODEPS "$TOP/SPECS/earshot.spec"
 find "$TOP/RPMS" -name "earshot-$VER-*.rpm" -exec cp -v {} "$OUT/" \;
 echo "Wrote:"; ls -la "$OUT"/*.rpm

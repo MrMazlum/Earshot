@@ -38,6 +38,8 @@ jobs:
   receiver:
     name: receiver (${{ matrix.label }})
     runs-on: ${{ matrix.os }}
+    # Empty on Windows and macOS, which run on the runner as before.
+    container: ${{ matrix.container }}
     strategy:
       # One platform failing should not hide the others' results.
       fail-fast: false
@@ -46,6 +48,14 @@ jobs:
           - os: ubuntu-latest
             label: linux
             package: earshot-receiver-linux-x86_64
+            # The Linux binaries are built inside Ubuntu 22.04, not on the runner itself. A binary
+            # runs only on systems whose glibc is at least as new as the one it was linked
+            # against, and `ubuntu-latest` moved to 26.04 (glibc 2.43) in October 2026: v1.1.0
+            # was built there and would not start on Ubuntu 24.04, Pop!_OS 22.04 or anything
+            # older. A container keeps the floor at glibc 2.35 no matter which runner images
+            # GitHub retires (`ubuntu-22.04` itself goes in April 2027). Pinned by digest, like
+            # the actions. The floor is checked after the build, below.
+            container: ubuntu:22.04@sha256:b000e69a50ff940390233025e7a337fb8469b509e2334fa4d018ac30f3e18cdb
           - os: windows-latest
             label: windows
             package: earshot-receiver-windows-x86_64
@@ -56,15 +66,25 @@ jobs:
       run:
         working-directory: receiver
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-
-      # cpal needs ALSA headers and ksni needs D-Bus ones. Windows uses WASAPI and Win32, which
-      # need nothing installed.
-      - name: Install Linux audio and D-Bus headers
+      # The bare Ubuntu 22.04 container has no compiler, no Rust and no git, and runs as root
+      # (there is no sudo). This comes before the checkout so that the checkout finds git and
+      # makes a real clone. cpal needs ALSA headers, ksni needs D-Bus ones, and `opusic-sys`
+      # drives CMake to build libopus. Windows uses WASAPI and Win32, which need nothing.
+      - name: Install the Linux toolchain and headers
         if: runner.os == 'Linux'
+        working-directory: /
+        env:
+          DEBIAN_FRONTEND: noninteractive
         run: |
-          sudo apt-get update
-          sudo apt-get install -y libasound2-dev libdbus-1-dev pkg-config
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            build-essential cmake pkg-config libasound2-dev libdbus-1-dev \
+            curl ca-certificates git binutils
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs |
+            sh -s -- -y --profile minimal --component clippy
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       # macOS needs no headers — cpal uses CoreAudio and the tray uses AppKit, both from the
       # runner's Xcode. The one thing not guaranteed is CMake, which `opusic-sys` drives to build
@@ -78,6 +98,12 @@ jobs:
       # version 4 and the dev machine would stop building.
       - name: Build
         run: cargo build --release --locked
+
+      # The promise the container above exists to keep. If this goes red, the Linux download
+      # would refuse to start on the systems the README says it supports.
+      - name: Check the glibc floor (Linux)
+        if: runner.os == 'Linux'
+        run: ../packaging/check-glibc.sh 2.35 target/release/earshot-receiver target/release/earshot-tray
 
       - name: Test
         run: cargo test --release --locked
@@ -209,9 +235,14 @@ jobs:
           distribution: temurin
           java-version: "17"
 
+      # Pinned to the last Flutter this app was built and analysed with. Following `stable` meant a
+      # new Flutter could turn the build red on its own: 3.50 deprecated the `material.dart`
+      # import, `flutter analyze` failed on it, and with it the whole release. Moving to a newer
+      # Flutter is a change to make on purpose, in its own commit.
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:
           channel: stable
+          flutter-version: "3.47.9"
           cache: true
 
       - run: flutter pub get

@@ -4,7 +4,7 @@
 # earshot-git instead.
 pkgname=earshot-bin
 _pkgname=earshot
-pkgver=1.1.0
+pkgver=1.1.1
 pkgrel=1
 pkgdesc="Use your phone as your PC's microphone, over Wi-Fi (prebuilt release)"
 arch=('x86_64')
