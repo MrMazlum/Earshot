@@ -40,6 +40,7 @@ OPTIONS:
         --list-devices         print the output devices and exit
     -v, --verbose              log every dropped/odd packet
     -h, --help                 this text
+    -V, --version              print the version and exit
 
 NOISE CLEANING:
         --clean <WHAT>         clean the voice on this machine, after it arrives
@@ -113,6 +114,10 @@ fn parse_args() -> Result<Args, String> {
             "--remove-virtual-mic" => args.remove_virtual_mic = true,
             "-h" | "--help" => {
                 print!("{USAGE}");
+                std::process::exit(0);
+            }
+            "-V" | "--version" => {
+                println!("earshot-receiver {}", env!("CARGO_PKG_VERSION"));
                 std::process::exit(0);
             }
             other => return Err(format!("unknown option '{other}'\n\n{USAGE}")),
