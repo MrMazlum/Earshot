@@ -35,6 +35,7 @@ jobs:
           bash -n packaging/build-rpm.sh
           bash -n packaging/build-appimage.sh
           bash -n packaging/AppRun
+          sh -n packaging/check-glibc.sh
           bash -n packaging/aur/earshot-git/PKGBUILD
           bash -n packaging/aur/earshot-bin/PKGBUILD
 
@@ -57,19 +58,40 @@ jobs:
     # after validate above.
     if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
+    # Same container and the same reason as the receiver job in build.yml: the
+    # packages carry the same binaries, so they must clear the same glibc 2.35
+    # floor. ubuntu-latest is Ubuntu 26.04 (glibc 2.43) since October 2026.
+    container: ubuntu:22.04@sha256:b000e69a50ff940390233025e7a337fb8469b509e2334fa4d018ac30f3e18cdb
     steps:
+      # Before the checkout, so it finds git (build-rpm.sh uses git archive).
+      # The container runs as root and has no sudo.
+      - name: Install build and pack deps
+        working-directory: /
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            build-essential cmake pkg-config libasound2-dev libdbus-1-dev \
+            curl ca-certificates git binutils rpm file desktop-file-utils
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs |
+            sh -s -- -y --profile minimal
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - name: Install build and pack deps
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libasound2-dev libdbus-1-dev pkg-config cmake rpm file desktop-file-utils
+      # The checkout belongs to a different user than the container's root, and
+      # git refuses to read a repository it does not own ("dubious ownership").
+      # build-rpm.sh needs git archive, so trust this one directory.
+      - name: Let git read the checkout
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
 
       - name: Build the binaries once
         run: cargo build --release --locked
         working-directory: receiver
+
+      - name: Check the glibc floor
+        run: packaging/check-glibc.sh 2.35 receiver/target/release/earshot-receiver receiver/target/release/earshot-tray
 
       - name: Build .deb
         run: |
@@ -79,7 +101,10 @@ jobs:
       - name: Build .rpm
         run: ./packaging/build-rpm.sh --output-dir dist/
 
+      # A container has no FUSE, so appimagetool unpacks itself instead of mounting.
       - name: Build .AppImage
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: "1"
         run: ./packaging/build-appimage.sh --output-dir dist/
 
       - name: Validate desktop entry
@@ -87,7 +112,42 @@ jobs:
           desktop-file-validate packaging/earshot.desktop
           ls -la dist/
 
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: linux-packages
+          path: |
+            dist/*.deb
+            dist/*.rpm
+            dist/*.AppImage
+          if-no-files-found: error
+
+  publish:
+    name: attach packages to the release
+    # Tags only: a manual run builds and keeps the artifact, and stops there.
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8
+        with:
+          name: linux-packages
+          path: dist
+
+      # The release itself is created by build.yml's publish job, which waits for
+      # the Android build and all three receivers. This workflow can finish first,
+      # and `gh release upload` fails on a release that does not exist yet - so
+      # wait for it, up to an hour, rather than racing it.
       - name: Upload to the release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "${GITHUB_REF_NAME}" dist/*.deb dist/*.rpm dist/*.AppImage --clobber
+          REPO: ${{ github.repository }}
+        run: |
+          for i in $(seq 1 180); do
+            gh release view "$GITHUB_REF_NAME" -R "$REPO" >/dev/null 2>&1 && break
+            [ "$i" -eq 180 ] && { echo "::error::release $GITHUB_REF_NAME never appeared"; exit 1; }
+            echo "release $GITHUB_REF_NAME not created yet, waiting ($i/180)"
+            sleep 20
+          done
+          gh release upload "$GITHUB_REF_NAME" -R "$REPO" dist/*.deb dist/*.rpm dist/*.AppImage --clobber

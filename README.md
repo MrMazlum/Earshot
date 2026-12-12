@@ -12,7 +12,7 @@ Free, open source, no ads, no account, no cloud. Nothing ever leaves your home n
 |---|---|---|
 | 📱 **Phone** | [**earshot.apk**](https://github.com/MrMazlum/Earshot/releases/latest/download/earshot.apk) | Android. Sideload it — not on Play yet |
 | 🪟 **Windows** | [**earshot-receiver-windows-x86_64.zip**](https://github.com/MrMazlum/Earshot/releases/latest/download/earshot-receiver-windows-x86_64.zip) | Also needs VB-Cable — free, once |
-| 🐧 **Linux tarball** | [**earshot-receiver-linux-x86_64.tar.gz**](https://github.com/MrMazlum/Earshot/releases/latest/download/earshot-receiver-linux-x86_64.tar.gz) | Nothing else to install |
+| 🐧 **Linux tarball** | [**earshot-receiver-linux-x86_64.tar.gz**](https://github.com/MrMazlum/Earshot/releases/latest/download/earshot-receiver-linux-x86_64.tar.gz) | Nothing else to install. Ubuntu 22.04, Debian 12, Fedora 36 or newer |
 | 🐧 **Linux .deb / .rpm / .AppImage** | [**releases page**](https://github.com/MrMazlum/Earshot/releases/latest) (`earshot_*_amd64.deb`, `earshot-*.rpm`, `Earshot-*-x86_64.AppImage`) | Same build, packaged — pick your distro's shape |
 | 🍎 **macOS** | [**earshot-receiver-macos-universal.tar.gz**](https://github.com/MrMazlum/Earshot/releases/latest/download/earshot-receiver-macos-universal.tar.gz) | Universal — Apple silicon and Intel. Also needs BlackHole — free, once |
 

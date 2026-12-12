@@ -4,6 +4,16 @@ Notable changes, newest first. Releases before 0.2.0 are on the
 [releases page](https://github.com/MrMazlum/Earshot/releases); this file starts where it was
 started.
 
+## 1.1.1
+
+### Fixed
+
+- **The Linux download runs on normal Linux systems again.** The one in 1.1.0 only started on
+  brand-new systems; on Ubuntu 24.04, Pop!_OS 22.04 and older it stopped right away with
+  ``GLIBC_2.43 not found``. It now runs on Ubuntu 22.04, Debian 12, Fedora 36 and anything newer,
+  and the build refuses to ship a download that would not
+- **The `.deb`, `.rpm` and `.AppImage` files are on the release page**, as the README already said
+
 ## 1.1.0
 
 ### Added

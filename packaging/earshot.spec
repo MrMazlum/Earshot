@@ -9,7 +9,7 @@
 # Runtime deps: alsa-lib, dbus-libs, and a pactl provider (pulseaudio-utils or pipewire-pulse).
 
 Name:           earshot
-Version:        1.1.0
+Version:        1.1.1
 Release:        1%{?dist}
 Summary:        Use your phone as your PC's microphone, over Wi-Fi
 License:        GPL-3.0-or-later
@@ -49,7 +49,6 @@ install -Dm0755 receiver/target/release/earshot-receiver %{buildroot}%{_bindir}/
 install -Dm0755 receiver/target/release/earshot-tray %{buildroot}%{_bindir}/earshot-tray
 install -Dm0644 packaging/earshot.desktop %{buildroot}%{_datadir}/applications/earshot.desktop
 install -Dm0644 docs/icon.png %{buildroot}%{_datadir}/icons/hicolor/512x512/apps/earshot.png
-install -Dm0644 LICENSE %{buildroot}%{_docdir}/%{name}/copyright
 
 %files
 %{_bindir}/earshot-receiver
@@ -60,5 +59,7 @@ install -Dm0644 LICENSE %{buildroot}%{_docdir}/%{name}/copyright
 %doc README.md CHANGELOG.md
 
 %changelog
+* Sat Dec 12 2026 Mazlum <https://github.com/MrMazlum/Earshot> - 1.1.1-1
+- Linux binaries built against glibc 2.35 again; 1.1.0 needed 2.43.
 * Thu Nov 05 2026 Mazlum <https://github.com/MrMazlum/Earshot> - 1.1.0-1
 - First packaged release (deb/rpm/AppImage/AUR).
