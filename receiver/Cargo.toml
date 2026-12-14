@@ -2,9 +2,13 @@
 name = "earshot-receiver"
 version = "1.1.1"
 edition = "2021"
-# Ubuntu 24.04 ships Rust 1.75 and that is what is actually installed on the dev laptop. Keep this
-# pinned so a newer-only API fails at compile time here, rather than on the owner's machine.
-rust-version = "1.75"
+# The floor is set by the dependencies, not by this crate's own code. Since the move to the patched
+# `tract` (2026-11-04) the newest one in the lockfile is `kstring` 2.0.5 at 1.96, pulled in at build
+# time through `tract-linalg` -> `liquid`; several others need the 2024 edition (1.85). So the Rust
+# that `apt install cargo` gives on Ubuntu 24.04 (1.75) cannot build this any more: use rustup.
+# CI fails if a dependency ever declares a newer Rust than this line, so the number cannot drift
+# out of date in silence again.
+rust-version = "1.96"
 description = "Earshot PC receiver - turns your phone into this machine's microphone"
 license = "GPL-3.0-or-later"
 repository = "https://github.com/MrMazlum/Earshot"

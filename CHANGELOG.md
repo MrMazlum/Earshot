@@ -13,6 +13,9 @@ started.
   ``GLIBC_2.43 not found``. It now runs on Ubuntu 22.04, Debian 12, Fedora 36 and anything newer,
   and the build refuses to ship a download that would not
 - **The `.deb`, `.rpm` and `.AppImage` files are on the release page**, as the README already said
+- **Building from source names the Rust it really needs: 1.96.** The docs and `Cargo.toml` still said
+  1.75, which has not been able to build Earshot since the noise cleaner moved to a patched inference
+  engine; it failed with ``feature `edition2024` is required``. CI now checks the number
 
 ## 1.1.0
 

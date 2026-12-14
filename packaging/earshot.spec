@@ -5,7 +5,7 @@
 #   packaging/build-rpm.sh
 # which tars the tree, drops it in ~/rpmbuild/SOURCES and calls rpmbuild.
 #
-# Build deps: cargo/rustc (>= 1.75), cmake, alsa-lib-devel, dbus-devel, pkgconfig.
+# Build deps: cargo/rustc (>= 1.96), cmake, alsa-lib-devel, dbus-devel, pkgconfig.
 # Runtime deps: alsa-lib, dbus-libs, and a pactl provider (pulseaudio-utils or pipewire-pulse).
 
 Name:           earshot
@@ -16,7 +16,7 @@ License:        GPL-3.0-or-later
 URL:            https://github.com/MrMazlum/Earshot
 Source0:        %{name}-%{version}.tar.gz
 
-BuildRequires:  cargo >= 1.75
+BuildRequires:  cargo >= 1.96
 BuildRequires:  cmake
 BuildRequires:  gcc
 BuildRequires:  alsa-lib-devel

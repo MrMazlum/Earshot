@@ -93,11 +93,26 @@ jobs:
         if: runner.os == 'macOS'
         run: command -v cmake || brew install cmake
 
-      # --locked throughout: the lockfile is deliberately kept at version 3 so the Rust that Ubuntu
-      # ships (1.75) can still read it. Without this a newer cargo would quietly rewrite it to
-      # version 4 and the dev machine would stop building.
+      # --locked throughout: every build uses exactly the dependency versions that were reviewed and
+      # committed, and fails instead of quietly resolving new ones.
       - name: Build
         run: cargo build --release --locked
+
+      # `rust-version` in Cargo.toml is a promise to anyone building from source. It said 1.75 for a
+      # month after a dependency bump had made 1.96 the real floor, because nothing checked it. This
+      # does: if any package in the lockfile declares a newer Rust than Cargo.toml, the build is red.
+      - name: Check the declared minimum Rust (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          norm() { awk -F. '{ printf "%d.%d.%d\n", $1, $2, $3 }'; }
+          ours=$(sed -n 's/^rust-version = "\(.*\)"$/\1/p' Cargo.toml | norm)
+          need=$(cargo metadata --locked --format-version 1 \
+                   | grep -o '"rust_version":"[0-9.]*"' | cut -d'"' -f4 | norm | sort -V | tail -1)
+          echo "Cargo.toml declares $ours; the dependencies need $need"
+          if [ "$(printf '%s\n%s\n' "$ours" "$need" | sort -V | tail -1)" != "$ours" ]; then
+            echo "::error::rust-version in receiver/Cargo.toml is $ours but a dependency needs $need. Raise it, and the numbers in receiver/README.md and packaging/earshot.spec with it."
+            exit 1
+          fi
 
       # The promise the container above exists to keep. If this goes red, the Linux download
       # would refuse to start on the systems the README says it supports.
