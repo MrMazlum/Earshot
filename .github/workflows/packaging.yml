@@ -38,6 +38,10 @@ jobs:
           sh -n packaging/check-glibc.sh
           bash -n packaging/aur/earshot-git/PKGBUILD
           bash -n packaging/aur/earshot-bin/PKGBUILD
+          sh -n packaging/test-install-checksum.sh
+
+      - name: Installer checksum test
+        run: sh packaging/test-install-checksum.sh
 
       - name: Version single-source check
         run: |

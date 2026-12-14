@@ -113,12 +113,20 @@ $FETCH "$TMP/$TARBALL_NAME" "$TARBALL_URL" || die "download failed (is there a r
 # next to the tarball by the release job; it lists bare filenames, so the
 # check runs inside $TMP where the tarball sits.
 log "Checking $TARBALL_NAME against SHA256SUMS.txt ..."
-$FETCH "$TMP/SHA256SUMS.txt" "$SUMS_URL" || die "could not download SHA256SUMS.txt; refusing to install an unverified download"
-command -v sha256sum >/dev/null 2>&1 || die "need 'sha256sum' to verify the download"
-grep " ${TARBALL_NAME}\$" "$TMP/SHA256SUMS.txt" > "$TMP/expected.sha256" \
-  || die "SHA256SUMS.txt has no entry for $TARBALL_NAME; refusing to install"
-(cd "$TMP" && sha256sum -c expected.sha256) \
-  || die "SHA-256 of $TARBALL_NAME does not match SHA256SUMS.txt; refusing to install"
+# A release published without a sums file (for example, one made before the
+# release job started writing it) is installed unverified, with a warning.
+# A sums file that is present but has no entry for the tarball, or a digest
+# mismatch, always refuses.
+if $FETCH "$TMP/SHA256SUMS.txt" "$SUMS_URL"; then
+  command -v sha256sum >/dev/null 2>&1 || die "need 'sha256sum' to verify the download"
+  grep " ${TARBALL_NAME}\$" "$TMP/SHA256SUMS.txt" > "$TMP/expected.sha256" \
+    || die "SHA256SUMS.txt has no entry for $TARBALL_NAME; refusing to install"
+  (cd "$TMP" && sha256sum -c expected.sha256) \
+    || die "SHA-256 of $TARBALL_NAME does not match SHA256SUMS.txt; refusing to install"
+else
+  rm -f "$TMP/SHA256SUMS.txt"
+  log "warning: could not download SHA256SUMS.txt, so $TARBALL_NAME could NOT be verified against the release checksums; installing anyway."
+fi
 
 tar -tzf "$TMP/$TARBALL_NAME" | head -20 >&2 || die "not a valid tar.gz"
 tar -xzf "$TMP/$TARBALL_NAME" -C "$TMP"

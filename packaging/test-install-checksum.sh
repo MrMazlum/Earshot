@@ -1,8 +1,9 @@
 #!/bin/sh
-# Regression test for install.sh's SHA-256 check. Two cases:
+# Regression test for install.sh's SHA-256 check. Three cases:
 #   1. a sums file that records the wrong digest: install.sh must refuse;
 #   2. a sums file written the way the release job writes it (sha256sum run
-#      inside the download folder, bare filename): install.sh must install.
+#      inside the download folder, bare filename): install.sh must install;
+#   3. no sums file on the release: install.sh must warn and install.
 # No network: curl and uname are shadowed by stubs that serve fixtures from a
 # temp dir.
 #
@@ -27,7 +28,7 @@ cat > "$T/bin/curl" <<EOF
 dest=\$3
 url=\$4
 case "\$url" in
-  */SHA256SUMS.txt) cp "$T/fixture/SHA256SUMS.txt" "\$dest" ;;
+  */SHA256SUMS.txt) [ -f "$T/fixture/SHA256SUMS.txt" ] || exit 22; cp "$T/fixture/SHA256SUMS.txt" "\$dest" ;;
   */$TARBALL) cp "$T/fixture/$TARBALL" "\$dest" ;;
   *) exit 22 ;;
 esac
@@ -72,3 +73,24 @@ if ! cmp -s "$T/src/earshot-receiver" "$T/prefix-good/bin/earshot-receiver"; the
 fi
 
 echo "ok: tarball with a matching SHA-256 was installed"
+
+# Case 3: the release has no SHA256SUMS.txt (the download fails). The installer
+# must warn that the tarball is unverified and still install it.
+rm -f "$T/fixture/SHA256SUMS.txt"
+
+rc=0
+PATH="$T/bin:$PATH" sh "$INSTALLER" --prefix "$T/prefix-nosums" > "$T/out-nosums" 2>&1 || rc=$?
+
+if [ "$rc" -ne 0 ] || [ ! -f "$T/prefix-nosums/bin/earshot-receiver" ] || [ ! -f "$T/prefix-nosums/bin/earshot-tray" ]; then
+  echo "FAIL: install.sh refused to install a release with no SHA256SUMS.txt (exit $rc)"
+  cat "$T/out-nosums"
+  exit 1
+fi
+
+if ! grep -q "^warning: could not download SHA256SUMS.txt" "$T/out-nosums"; then
+  echo "FAIL: install.sh installed without SHA256SUMS.txt but printed no warning"
+  cat "$T/out-nosums"
+  exit 1
+fi
+
+echo "ok: release without SHA256SUMS.txt installed with a warning"
