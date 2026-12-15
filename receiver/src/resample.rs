@@ -81,8 +81,8 @@ impl Resampler {
 /// came off the network.
 pub fn s16le_to_f32(bytes: &[u8], out: &mut Vec<f32>) {
     out.clear();
-    for pair in bytes.chunks_exact(2) {
-        let v = i16::from_le_bytes([pair[0], pair[1]]);
+    for pair in bytes.as_chunks::<2>().0 {
+        let v = i16::from_le_bytes(*pair);
         out.push(v as f32 / 32768.0);
     }
 }
