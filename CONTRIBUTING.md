@@ -45,9 +45,9 @@ cd receiver && cargo test --locked && cargo clippy --locked --all-targets -- -D 
 cd app && flutter test && flutter analyze
 ```
 
-`--locked` is not optional. The lockfile is deliberately kept at version 3 so the Rust that Ubuntu
-ships can read it; without `--locked` a newer cargo quietly rewrites it and the build stops working
-on older toolchains.
+`--locked` is not optional: it builds exactly the dependency versions that are committed, and fails
+instead of quietly resolving new ones. You need Rust 1.96 or newer, installed with
+[rustup](https://rustup.rs); the `cargo` from Ubuntu 24.04's `apt` is too old.
 
 CI builds the receiver on Linux, Windows **and** macOS on every push. There is no cross-compiler in
 the usual development setup, so the Windows job is the only thing that compiles that target, and CI

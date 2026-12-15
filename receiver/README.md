@@ -84,10 +84,11 @@ coloured rather than a template image, so the four states are told apart the sam
 Windows; the strings are still `trayui.rs`'s. When the virtual microphone is missing, the tray greys
 in a *Get BlackHole* entry, the macOS shape of the Windows tray's cable help.
 
-**Rust 1.75 is the minimum** — that is what `apt install cargo` gives on Ubuntu 24.04, and it is
-what this builds and tests against. The lockfile is kept at version 3 for the same reason; a newer
-cargo will silently rewrite it to version 4, which 1.75 then refuses to read. If you regenerate it
-with a rustup toolchain, check `version = 3` is still the first entry before committing.
+**Rust 1.96 is the minimum**, so install Rust with [rustup](https://rustup.rs): the `cargo` that
+`apt install cargo` gives on Ubuntu 24.04 is 1.75 and stops with ``feature `edition2024` is
+required``. The floor comes from the dependencies (the noise cleaner's inference engine pulls in
+crates that need 1.85 and 1.96), not from Earshot's own code, and CI fails if a dependency ever
+needs more than `rust-version` in `Cargo.toml` says.
 
 ## Files
 
