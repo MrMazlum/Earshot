@@ -164,8 +164,10 @@ fn run() -> Result<(), String> {
                     println!("raw PCM from {from} — this phone is not compressing");
                 }
                 let samples: Vec<i16> = payload
-                    .chunks_exact(2)
-                    .map(|b| i16::from_le_bytes([b[0], b[1]]))
+                    .as_chunks::<2>()
+                    .0
+                    .iter()
+                    .map(|b| i16::from_le_bytes(*b))
                     .collect();
                 // Written at whatever rate it implies rather than resampled: a raw stream is a
                 // fallback and a 16 kHz recording is still a recording.
