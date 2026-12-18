@@ -6,12 +6,21 @@ started.
 
 ## 1.1.1
 
+### Added
+
+- **`earshot-receiver --version`** prints the version and exits, contributed by
+  [Jay](https://github.com/jay23606) ([#15](https://github.com/MrMazlum/Earshot/pull/15))
+- **The one-line Linux installer checks what it downloaded** against the release's
+  `SHA256SUMS.txt` before installing, and refuses on a mismatch, contributed by
+  [Jay](https://github.com/jay23606) ([#24](https://github.com/MrMazlum/Earshot/pull/24)).
+  A release published without that file still installs, with a warning that it could not be checked
+
 ### Fixed
 
 - **The Linux download runs on normal Linux systems again.** The one in 1.1.0 only started on
   brand-new systems; on Ubuntu 24.04, Pop!_OS 22.04 and older it stopped right away with
   ``GLIBC_2.43 not found``. It now runs on Ubuntu 22.04, Debian 12, Fedora 36 and anything newer,
-  and the build refuses to ship a download that would not
+  and the build refuses to ship a download that would not start on them
 - **The `.deb`, `.rpm` and `.AppImage` files are on the release page**, as the README already said
 - **Building from source names the Rust it really needs: 1.96.** The docs and `Cargo.toml` still said
   1.75, which has not been able to build Earshot since the noise cleaner moved to a patched inference
