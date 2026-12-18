@@ -27,7 +27,9 @@ set -eu
 
 REPO="MrMazlum/Earshot"
 BINARIES="earshot-receiver earshot-tray"
-TARBALL_URL="https://github.com/${REPO}/releases/latest/download/earshot-receiver-linux-x86_64.tar.gz"
+TARBALL_NAME="earshot-receiver-linux-x86_64.tar.gz"
+TARBALL_URL="https://github.com/${REPO}/releases/latest/download/${TARBALL_NAME}"
+SUMS_URL="https://github.com/${REPO}/releases/latest/download/SHA256SUMS.txt"
 
 PREFIX="${PREFIX:-}"
 BIN_DIR="${BIN_DIR:-}"
@@ -105,10 +107,29 @@ trap 'rm -rf "$TMP"' EXIT INT TERM
 
 log "Downloading $TARBALL_URL ..."
 # shellcheck disable=SC2086
-$FETCH "$TMP/earshot.tar.gz" "$TARBALL_URL" || die "download failed (is there a release yet? see https://github.com/${REPO}/releases)"
+$FETCH "$TMP/$TARBALL_NAME" "$TARBALL_URL" || die "download failed (is there a release yet? see https://github.com/${REPO}/releases)"
 
-tar -tzf "$TMP/earshot.tar.gz" | head -20 >&2 || die "not a valid tar.gz"
-tar -xzf "$TMP/earshot.tar.gz" -C "$TMP"
+# Verify before anything is unpacked or installed. The sums file is published
+# next to the tarball by the release job; it lists bare filenames, so the
+# check runs inside $TMP where the tarball sits.
+log "Checking $TARBALL_NAME against SHA256SUMS.txt ..."
+# A release published without a sums file (for example, one made before the
+# release job started writing it) is installed unverified, with a warning.
+# A sums file that is present but has no entry for the tarball, or a digest
+# mismatch, always refuses.
+if $FETCH "$TMP/SHA256SUMS.txt" "$SUMS_URL"; then
+  command -v sha256sum >/dev/null 2>&1 || die "need 'sha256sum' to verify the download"
+  grep " ${TARBALL_NAME}\$" "$TMP/SHA256SUMS.txt" > "$TMP/expected.sha256" \
+    || die "SHA256SUMS.txt has no entry for $TARBALL_NAME; refusing to install"
+  (cd "$TMP" && sha256sum -c expected.sha256) \
+    || die "SHA-256 of $TARBALL_NAME does not match SHA256SUMS.txt; refusing to install"
+else
+  rm -f "$TMP/SHA256SUMS.txt"
+  log "warning: could not download SHA256SUMS.txt, so $TARBALL_NAME could NOT be verified against the release checksums; installing anyway."
+fi
+
+tar -tzf "$TMP/$TARBALL_NAME" | head -20 >&2 || die "not a valid tar.gz"
+tar -xzf "$TMP/$TARBALL_NAME" -C "$TMP"
 
 # Release tarballs wrap binaries in one top-level dir; find them wherever they are.
 find_bin() {
