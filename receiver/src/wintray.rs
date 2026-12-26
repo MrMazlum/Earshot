@@ -507,7 +507,7 @@ impl App {
     }
 }
 
-/// Puts text on the clipboard, which is the difference between reading nine digits off a screen and
+/// Puts text on the clipboard, which is the difference between reading an address off a screen and
 /// having them.
 ///
 /// Ownership of the memory passes to the system on a successful `SetClipboardData`, so it must

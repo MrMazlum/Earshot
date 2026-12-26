@@ -10,7 +10,7 @@ Flutter UI, Kotlin audio capture. Build with `flutter build apk --debug`.
 
 The microphone picker is not a settings nicety — it is the experiment this app exists to run. Each
 `AudioSource` runs a different amount of the phone's own processing, and the cleaner ones may force
-16 kHz. Three of the five are locked until they can be shown to sound different on a real phone.
+16 kHz. There are two: *Voice call*, which uses the phone's call processing, and *Plain mic*.
 
 **Noise cleaning is not here.** It was, with RNNoise, and it was removed on 2026-10-26: a keyboard
 and mouse clicks came through it, because it is a model built for steady noise. Cleaning happens on

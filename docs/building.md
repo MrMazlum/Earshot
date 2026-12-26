@@ -40,7 +40,7 @@ cargo run --release --bin earshot-tray -- --install
 ```
 
 Puts a microphone icon in the system tray and starts it at every login. Click it for this machine's
-code, whether the phone is connected, and a start/stop switch. The icon changes when audio is
+address, whether the phone is connected, and a start/stop switch. The icon changes when audio is
 arriving. `--uninstall` removes the login item.
 
 On Windows the same binary ships as `Earshot.exe` and does this by itself: the first time it runs it
@@ -77,5 +77,6 @@ doesn't recognise by name.
 | `protocol/` | [the wire format, specified](../protocol/README.md) |
 | `install.sh` + `packaging/` | Linux distribution: 1-line installer, `.deb`/`.rpm`/`.AppImage` builders, AUR `earshot-git` (always latest) + `earshot-bin` |
 | `tools/` | development helpers |
-| `docs/` | the detailed guides the README links to, and the security review this repo cleared before it was published |
+| `docs/` | the detailed guides the README links to, [how releases are signed](releasing.md), and the security review this repo cleared before it was published |
+| `ROADMAP.md` | [what comes next](../ROADMAP.md), and what is not planned |
 

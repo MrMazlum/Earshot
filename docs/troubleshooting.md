@@ -72,11 +72,11 @@ list. It has to be **`BlackHole 2ch`** — the same one Earshot plays into, not 
 firewall rule will help. Turning on your phone's hotspot and joining the PC to it rules that out in a
 minute.
 
-**No code appears, just an address.** Your PC is on a network outside the private ranges, or on a
-VPN. Type the address and port into the app instead.
+**Your PC is not in the list.** The phone only searches its own network. If the PC is on another
+subnet or behind a VPN, type the address the receiver shows into the field under the list.
 
-**The code is for the wrong network.** A PC on both Ethernet and Wi-Fi gets a code for each; the
-receiver lists them all. Use the one for the network your phone is on.
+**The receiver shows more than one address.** A PC on both Ethernet and Wi-Fi has one for each. Use
+the one for the network your phone is on.
 
 **Windows: the icon is green, but Discord hears silence.** You picked `CABLE Input` instead of
 `CABLE Output`. If it is definitely the Output, check both ends of the cable are set to the same

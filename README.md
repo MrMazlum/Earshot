@@ -4,7 +4,13 @@
 
 <img src="docs/icon.png" alt="" width="88" align="right">
 
-Free, open source, no ads, no account, no cloud. Nothing ever leaves your home network.
+For PCs with no working microphone, or a bad one. Your phone listens, and Discord, Zoom, OBS and
+everything else on the PC see an ordinary microphone.
+
+Free, open source, no ads, no time limit, no account, no cloud. The audio stays on your own network.
+
+[Download](#download) · [Quick start](#quick-start) · [Worth knowing](#worth-knowing) ·
+[What works today](#what-works-today) · [Roadmap](ROADMAP.md) · [Help](docs/troubleshooting.md)
 
 ## Download
 
@@ -58,7 +64,7 @@ arriving. Grey means stopped, red means something needs you.
 **Nothing arriving?** On Windows it is almost always the firewall —
 **[troubleshooting](docs/troubleshooting.md)** has the one-line fix.
 
-## What it is
+## How it fits together
 
 ```
    YOU SPEAK
@@ -81,7 +87,7 @@ much stronger model fits — strong enough for keyboards.
   Earshot only detects it and never downloads or runs anything for you
 - **It only works on your own network.** No cloud, no server, no account, nothing collected
 - **The audio is not encrypted**, and the receiver takes audio from anyone on your network while it
-  is idle. Fine for most homes; worth choosing on purpose. Encryption is planned
+  is idle. Fine for most homes; worth choosing on purpose. Encryption is [planned](ROADMAP.md)
 - **The APK is signed with the Android debug key.** Build it yourself if you would rather not trust it
 - **Latency has not been measured yet**, so no number is claimed. The target is under 100 ms
 
@@ -98,8 +104,8 @@ The full version: [how it works](docs/how-it-works.md#the-honest-parts) and [SEC
 | 🪟 **Windows** | works, through VB-Cable | the input is called `CABLE Output` unless you rename it |
 | 🍎 **macOS** | works, through BlackHole | unsigned download, so Gatekeeper needs a nudge |
 
-**Next:** hearing the call on the phone too ([#20](https://github.com/MrMazlum/Earshot/issues/20)),
-and encryption ([#21](https://github.com/MrMazlum/Earshot/issues/21)).
+**Next:** a permanent app signature, an easier Windows setup, encryption, then Google Play. The order,
+and what is not planned, is in the **[roadmap](ROADMAP.md)**.
 
 "Works" means it has run on very few setups so far. If it breaks on yours,
 [tell us](https://github.com/MrMazlum/Earshot/issues/17).
@@ -108,6 +114,7 @@ and encryption ([#21](https://github.com/MrMazlum/Earshot/issues/21)).
 
 | | |
 |---|---|
+| [ROADMAP.md](ROADMAP.md) | what comes next, in order, and what is not planned |
 | [docs/install.md](docs/install.md) | every Linux package, the exact VB-Cable file, the phone's install warning, device names |
 | [docs/troubleshooting.md](docs/troubleshooting.md) | firewall, wrong network, silence in Discord, macOS Gatekeeper |
 | [docs/how-it-works.md](docs/how-it-works.md) | noise removal, finding your PC, latency, the honest parts |

@@ -28,7 +28,7 @@ body:
       label: How to reproduce it
       placeholder: |
         1. Ran `earshot-receiver --virtual-mic`
-        2. Typed the code into the app and pressed Start
+        2. Tapped the PC in the app and pressed Start
         3. The app says LIVE, the receiver still says "Waiting for the phone"
     validations:
       required: true

@@ -19,6 +19,8 @@ name: build
 #     a real change in silence.
 #
 # `.github/workflows/**` is deliberately absent from the list: a change to this file must run it.
+#
+# The Android job has a second filter of its own, on the job and not on the workflow: see `changes`.
 on:
   push:
     branches: [main]
@@ -35,6 +37,58 @@ permissions:
   contents: read
 
 jobs:
+  # Decides whether the Android job has anything to do. It is a job and not a `paths` filter on
+  # `pull_request` because a job skipped by its own `if:` reports "skipped", which satisfies a
+  # required check, while a workflow that never starts leaves that check pending forever.
+  #
+  # A blocklist, like the one above: the app is skipped only when EVERY changed file is known not to
+  # reach it. Anything else builds it - `app/`, `protocol/`, `tools/`, this file, a new top-level
+  # directory - and so does any doubt about what changed.
+  changes:
+    name: what changed
+    runs-on: ubuntu-latest
+    outputs:
+      app: ${{ steps.app.outputs.app }}
+    steps:
+      # The whole history, so that the commit a push started from is there to compare with.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+
+      - name: Does the Android app need building?
+        id: app
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          answer() { echo "app=$1 ($2)"; echo "app=$1" >> "$GITHUB_OUTPUT"; exit 0; }
+
+          case "$EVENT:$GITHUB_REF" in
+            # A pull request is checked out as its merge commit; the first parent is the base.
+            pull_request:*)
+              git rev-parse -q --verify 'HEAD^2' >/dev/null || answer true "not a merge commit"
+              from='HEAD^1' to=HEAD ;;
+            push:refs/heads/*)
+              from=$BEFORE to=$GITHUB_SHA ;;
+            # The release needs the APK and the `signed` output that comes with it.
+            *)
+              answer true "tags and manual runs always build it" ;;
+          esac
+
+          # --no-renames, or a file moved out of app/ would be listed under its new name only.
+          # A new branch or a force push can leave nothing to compare with, and git then fails.
+          files=$(git diff --name-only --no-renames "$from" "$to" --) ||
+            answer true "could not tell what changed"
+          [ -n "$files" ] || answer true "no changed files found"
+
+          while IFS= read -r file; do
+            case "$file" in
+              receiver/*|packaging/*|docs/*|*.md|install.sh|.github/workflows/packaging.yml) ;;
+              *) answer true "$file changed" ;;
+            esac
+          done <<< "$files"
+          answer false "nothing that reaches the app changed"
+
   receiver:
     name: receiver (${{ matrix.label }})
     runs-on: ${{ matrix.os }}
@@ -235,6 +289,9 @@ jobs:
 
   app:
     name: android apk
+    needs: changes
+    # Skipped only on a clear "false". If `changes` itself failed there is no answer, and it builds.
+    if: ${{ !cancelled() && needs.changes.outputs.app != 'false' }}
     runs-on: ubuntu-latest
     # The release job states in the notes whether the APK it is publishing was really signed.
     outputs:
@@ -269,7 +326,7 @@ jobs:
       # Writes the keystore the release build signs with, when the repository has one to give.
       #
       # Four secrets, all set together: ANDROID_KEYSTORE_BASE64 (the .jks, base64), and
-      # ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD. CONTRIBUTING.md has the
+      # ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD. docs/releasing.md has the
       # commands that produce them. Secrets are not exposed to workflows triggered by a fork's pull
       # request, so on those this step takes the unsigned path and the build still goes green.
       #
