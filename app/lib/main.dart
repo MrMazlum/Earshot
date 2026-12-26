@@ -807,9 +807,9 @@ class _SessionPageState extends State<SessionPage> {
             // out here now. Kept because the panel asks, and a lie would be shorter.
             sourceEnabled: (key) => true,
             clean: _clean,
-            // ⚠️ The PC decides whether cleaning is happening, not this switch. Cleaning at 48 kHz only
-            // is the receiver's rule, so at 16 kHz the PC answers "not cleaning" and the panel says so
-            // rather than this screen second-guessing it.
+            // ⚠️ The PC decides whether cleaning is happening, not this switch. The PC
+            // decodes Opus at 48 kHz whatever this phone recorded at, so it can clean either rate;
+            // only raw 16 kHz audio is passed through. The panel shows what the PC answers.
             pcCanClean: _pcCanClean,
             pcCleaning: _pcCleaning,
             onClean: _setClean,

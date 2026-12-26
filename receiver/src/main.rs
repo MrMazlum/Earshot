@@ -3,7 +3,7 @@
 //! This is the terminal front-end. The receiving itself lives in [`earshot::engine`], which the
 //! tray application (`earshot-tray`) drives too — keep behaviour changes in there, not here.
 //!
-//! Scope: one direction, raw PCM, no discovery, no encryption. `--virtual-mic` makes other
+//! Scope: one direction, Opus or raw PCM, no encryption. `--virtual-mic` makes other
 //! applications see the phone as an input device.
 
 use earshot::audio;
@@ -58,8 +58,9 @@ NOISE CLEANING:
 
     On by default, because the phone has none: its own cleaner was removed once a
     keyboard was still audible through it. The phone asks for this one with a flag and
-    can switch it off mid-session. 48 kHz streams only - a 16 kHz stream, which is what
-    the phone's voice-call source often gives, is passed through untouched.
+    can switch it off mid-session. The phone's voice-call source is cleaned too, because
+    compressed audio is always 48 kHz by the time it is decoded here. Only raw 16 kHz
+    audio, from a phone that cannot compress, is passed through untouched.
 
 VIRTUAL MICROPHONE:
     -m, --virtual-mic          make other apps see Earshot as an input device, instead of

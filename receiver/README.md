@@ -35,7 +35,7 @@ cargo run --release --bin earshot-receiver -- --clean off    # a local veto
 
 **On by default**, because the phone has no cleaner of its own: it was removed on 2026-10-26, when a
 keyboard was still audible through RNNoise. DeepFilterNet 3 is built in; it adds 20 ms and costs
-about a thirtieth of real time.
+about a twentieth of real time.
 
 `--clean off` is a veto and beats anything the phone asks for. Anything other than `on` or `off` is
 read as a path to a model archive — the low-latency DeepFilterNet 3 is the one worth trying, since it

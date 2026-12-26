@@ -94,7 +94,7 @@ optional = true
 features = [
     "Win32_Foundation",
     "Win32_Graphics_Gdi",           # the tray icon, drawn into a DIB section
-    "Win32_System_DataExchange",    # copying the pairing code to the clipboard
+    "Win32_System_DataExchange",    # copying the address to the clipboard
     "Win32_System_LibraryLoader",
     "Win32_System_Memory",
     "Win32_System_Registry",        # the start-at-login entry

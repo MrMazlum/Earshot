@@ -10,7 +10,7 @@ plugins {
 
 // Release signing, if a keystore has been provided. `key.properties` is gitignored in three places
 // and holds `storeFile`, `storePassword`, `keyAlias`, `keyPassword`; CI writes it from repository
-// secrets, and a local build gets one by following "Signing a release" in CONTRIBUTING.md.
+// secrets, and a local build gets one by following docs/releasing.md.
 //
 // When it is absent the build still works and falls back to the debug key, because requiring a
 // keystore to run `flutter build apk --release` would mean nobody could build the app from a fresh

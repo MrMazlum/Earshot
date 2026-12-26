@@ -5,7 +5,8 @@ body:
   - type: markdown
     attributes:
       value: |
-        **Read this first — it will save you writing a long one for nothing.**
+        **Read this first — it will save you writing a long one for nothing.** What is planned is
+        in [ROADMAP.md](https://github.com/MrMazlum/Earshot/blob/main/ROADMAP.md).
 
         Earshot is a microphone, and only a microphone. Audio goes phone → PC and never the
         other way: sending the call back to the phone makes it a headset, which is a different

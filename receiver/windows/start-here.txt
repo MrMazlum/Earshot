@@ -49,8 +49,9 @@
   next to the clock - you may have to click the "^" arrow to see it, and you
   can drag it out of there onto the taskbar so it stays visible.
 
-  A notification pops up with your PAIRING CODE: nine digits.
-  Lost it? Click the icon - it is in the menu, and clicking it copies it.
+  A notification pops up with this PC's address. You will rarely need it: the
+  phone finds the PC by itself. If you do, click the icon - the address is in
+  the menu, and clicking it copies it.
 
   Earshot adds itself to Windows' startup list the first time you run it, so
   it is already waiting the next time you turn the PC on - the same as
@@ -69,7 +70,8 @@
   STEP 3  -  The phone
 -------------------------------------------------------------------------------
 
-  Install earshot.apk, open it, type the nine digits, press Start.
+  Install earshot.apk, open it, tap this PC in the list, press Start.
+  Both have to be on the same Wi-Fi.
 
   Your phone will warn you that the developer is unknown. It is right: this
   app is not on the Play Store and is not signed by a registered developer.
